@@ -5,7 +5,7 @@ const I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curr
 const ic={plan:I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),msc:I('<path d="M12 21s7-6.500 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>'),map:I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'),tr:I('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.500-4M15 21l-1.500-4M9 14h.01M15 14h.01"/>'),more:I('<path d="M4 6h16M4 12h16M4 18h16"/>'),go:I('<path d="M3 11l18-8-8 18-2-8z"/>'),snd:I('<path d="M4 9v6h4l5 4V5L8 9zM17 8a6 6 0 010 8"/>')};
 /* ustawienia prywatne: tylko w telefonie albo w linku po znaku # */
 const PUSTE={s:'',n:['',''],k:'',o:['','','','']};
-function czysc(c){c=c&&typeof c==='object'?c:{};const t=(x,m)=>typeof x==='string'?x.slice(0,m):'';return{s:/^20\d\d-\d\d-\d\d$/.test(c.s)?c.s:'',n:[0,1].map(i=>t(c.n?.[i],160)),k:t(c.k,900),o:[0,1,2,3].map(i=>t(c.o?.[i],24))}}
+function czysc(c){c=c&&typeof c==='object'?c:{};const t=(x,m)=>typeof x==='string'?x.slice(0,m):'';return{s:/^20\d\d-\d\d-\d\d$/.test(c.s)?c.s:'',n:[0,1].map(i=>t(c.n?.[i],160)),k:t(c.k,900),p:[0,1].map(i=>{const p=c.p?.[i];return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?p:null}),o:[0,1,2,3].map(i=>t(c.o?.[i],24))}}
 let cfg=czysc(get('cfg',window.CFG0||PUSTE));
 const b64={e:o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),d:s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))};
 let zam=get('zam',[0,1,2,3,4,5,6,7,8,9]);if(!Array.isArray(zam)||[...zam].sort((a,b)=>a-b).join()!=='0,1,2,3,4,5,6,7,8,9')zam=[0,1,2,3,4,5,6,7,8,9];
