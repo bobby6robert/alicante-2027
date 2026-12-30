@@ -75,7 +75,8 @@ const iOS=/iPhone|iPad/.test(navigator.userAgent),sklep=(n,id)=>iOS?'https://app
 /* odliczanie do odjazdu według rozkładu, czas hiszpański */
 const za=(k,i)=>{const [skad,dokad,min,od,ost]=RZ[k][i],t=mi(hisz().t),L=[];for(let h=od;h<=ost;h++)for(const m of min)L.push(h*60+m);const n=L.filter(x=>x>=t).slice(0,2);
  return n.length?`<b class="za">za ${cz(n[0]-t)||'chwilę'}</b> (o ${go(n[0])})${n[1]?`, następny o ${go(n[1])}`:''}`:`dziś już nie jeździ, pierwszy jutro o ${go(L[0])}`};
-const odliczanie=K=>K.length?`<div class="box"><h3>Kiedy tramwaj?</h3>${K.map(k=>RZ[k].map((r,i)=>`<p>${esc(r[0])} → ${esc(r[1])}<br><span data-za="${k}|${i}">${za(k,i)}</span></p>`).join('')).join('')}<p class="mut">Według rozkładu z jesieni 2026, nie na żywo. Godzina hiszpańska.</p></div>`:'';
+const stacja=n=>n==='Alicante Luceros'?'Estación Luceros Alicante':'Estación TRAM '+({Calpe:'Calp',Villajoyosa:'La Vila Joiosa'}[n]||n),mapyTram=(z,do_)=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(stacja(z))+'&destination='+encodeURIComponent(stacja(do_));
+const odliczanie=K=>K.length?`<div class="box"><h3>Kiedy tramwaj?</h3>${K.map(k=>RZ[k].map((r,i)=>`<p>${esc(r[0])} → ${esc(r[1])}<br><span data-za="${k}|${i}">${za(k,i)}</span><br>${ext(mapyTram(r[0],r[1]),'Sprawdź w Mapach Google','nav')}</p>`).join('')).join('')}<p class="mut">Według rozkładu z jesieni 2026, nie na żywo. Godzina hiszpańska.</p></div>`:'';
 setInterval(()=>document.querySelectorAll('[data-za]').forEach(e=>{const [k,i]=e.dataset.za.split('|');e.innerHTML=za(k,+i)}),20000);
 const TK={altea:'calp-altea',guadalest:'calp-ben',benidorm:'calp-ben',denia:'calp-denia',przeprowadzka:'calp-ali',vila:'ali-vila'};
 const tramDnia=()=>[...new Set(plan().l.map(x=>typeof x.r==='number'?TK[(PLAN[klucz()][1][x.r][5]||'').slice(2)]:0).filter(Boolean))];
