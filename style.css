@@ -119,3 +119,5 @@ table td,table th{font-size:.9em}
 .ster{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.karta .ster{padding:0 14px}.ster button{min-height:44px;min-width:48px;padding:6px 10px;margin:0;width:auto}.ster span{min-width:64px;text-align:center}.tl .droga{padding-top:0;padding-bottom:6px;font-size:.85em}
 .tl .droga{font-size:.95em;color:var(--ink,#1a2b3c)}.droga a{font-weight:700}
 .ster{gap:4px}.ster button{min-width:40px;padding:6px 8px;font-size:.85em}.ster span{min-width:0;padding:0 2px;font-size:.85em}
+
+.znaki{padding:8px 14px 0;flex-basis:100%;width:100%;grid-column:1/-1}.zn{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 6px 4px 0}.zn.per{background:#f6b93b;color:#1a2b3c}.zn.free{background:#1e6b3c;color:#fff}.btn.nav{display:inline-flex;margin-top:6px}
