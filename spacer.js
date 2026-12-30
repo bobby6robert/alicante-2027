@@ -4,7 +4,7 @@
 (()=>{
 const PROMIEN=80,DOKL=60,DALEKO=2.5;
 let el=null,mapa=null,ja=null,kolo=null,linie=null,watch=null,lock=null,centruj=true;
-let kolejka=[],teraz=null,ost=null,traf={},nr=0,stuk=0,poz=null,dokl=0,naMiejscu=null,cofka=[],S=null;
+let ogladam=false,kolejka=[],teraz=null,ost=null,traf={},nr=0,stuk=0,poz=null,dokl=0,naMiejscu=null,cofka=[],S=null;
 const byle=new Set();
 const $s=s=>el.querySelector(s);
 const metry=(a,b)=>Math.hypot((a[0]-b[0])*111000,(a[1]-b[1])*87000);
@@ -36,7 +36,7 @@ function licz(){const C=cele(),c=cel(),i=C.indexOf(c);let za=0,przed=0,doCelu=nu
    if(n.obok<=60&&o.pewna){doCelu=n.zostalo;przybl=false;const zrob=o.m*n.ulamek;za+=zrob;przed=Math.max(0,przed-zrob)}else if(n.obok>60&&prosto<o.m*1.5)obok=true}}
  return{C,c,i,za,przed,doCelu,przybl,obok}}
 
-function odswiez(){if(!el)return;const {C,c,i,za,przed,doCelu,przybl,obok}=licz(),jedz=c&&i>0&&jazda(C[i-1],c);
+function odswiez(){if(!el||ogladam)return;const {C,c,i,za,przed,doCelu,przybl,obok}=licz(),jedz=c&&i>0&&jazda(C[i-1],c);
  let g;
  if(naMiejscu)g=`<span>Jesteście na miejscu</span><h2>${esc(P[naMiejscu].n)}</h2>`;
  else if(!c)g='<span>Koniec na dziś</span><h2>Wszystkie miejsca za Wami. Brawo!</h2>';
@@ -56,8 +56,8 @@ const ileKm0=m=>m<50?'0 km':ileKm(m);
 function rysuj(dopasuj){if(!mapa)return;odswiez();mapa.invalidateSize({animate:false});linie.clearLayers();const C=cele(),c=cel(),i=C.indexOf(c);
  C.forEach((k,j)=>{if(j){const a=C[j-1],o=odcinek(a,k),d=jazda(a,k),styl=S.m[k]?{color:'#8a94a6',weight:4}:j===i?{color:'#c1462b',weight:7}:{color:'#14566b',weight:4,opacity:.7};
    L.polyline(o.l,{...styl,dashArray:d||!o.pewna?'6 10':null}).addTo(linie)}
-  L.marker(P[k].ll,{title:P[k].n,icon:L.divIcon({className:'',iconSize:[34,34],html:`<div class="sp-nr ${S.m[k]?'byl':k===c?'cel':''}">${S.m[k]==='byl'?'✓':j+1}</div>`})}).addTo(linie)});
- if(dopasuj){const pkt=c?(i>0&&!jazda(C[i-1],c)?odcinek(C[i-1],c).l:[P[c].ll]):C.map(k=>P[k].ll);if(poz&&metry(poz,pkt[pkt.length-1])<5000)mapa.fitBounds([...pkt,poz],{padding:[30,30],maxZoom:17,animate:false});else mapa.fitBounds(pkt,{padding:[30,30],maxZoom:16,animate:false})}}
+  L.marker(P[k].ll,{title:P[k].n,keyboard:false,icon:L.divIcon({className:'',iconSize:[34,34],html:`<div class="sp-nr ${S.m[k]?'byl':k===c?'cel':''}">${S.m[k]==='byl'?'✓':j+1}</div>`})}).bindPopup(`<b>${j+1}. ${esc(P[k].n)}</b>`).addTo(linie)});
+ if(dopasuj){const pkt=c&&!ogladam?(i>0&&!jazda(C[i-1],c)?odcinek(C[i-1],c).l:[P[c].ll]):C.map(k=>P[k].ll);if(poz&&metry(poz,pkt[pkt.length-1])<5000)mapa.fitBounds([...pkt,poz],{padding:[30,30],maxZoom:17,animate:false});else mapa.fitBounds(pkt,{padding:[30,30],maxZoom:16,animate:false})}}
 
 /* czytanie */
 function mow(teksty,po){const n=++nr;syn.cancel();const z=teksty.join(' ').match(/[^.!?]+[.!?]*/g);z.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.trim());u.lang='pl-PL';u.rate=.94;const v=syn.getVoices().find(x=>/^pl/i.test(x.lang));if(v)u.voice=v;if(i===z.length-1)u.onend=u.onerror=()=>{if(n===nr&&po)po()};syn.speak(u)})}
@@ -78,7 +78,17 @@ function pozycja(g){if(!el)return;const c=g.coords;poz=[c.latitude,c.longitude];
 function blad(e){if(el)$s('#sp-blad').textContent=e.code===1?'Brak zgody na położenie. W przeglądarce dotknijcie kłódki przy adresie i włączcie „Lokalizację”. Przyciski działają też bez niej.':'Nie mogę ustalić położenia. Sprawdźcie, czy GPS jest włączony.'}
 async function blokada(){try{if(el&&navigator.wakeLock&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}}
 
-function start(){if(el)return;if(!window.L||!window.speechSynthesis||!navigator.geolocation)return toast('Ten telefon nie obsłuży spaceru z mapą.');
+/* sam podgląd trasy wybranego dnia: bez GPS i czytania */
+function podglad(){if(el)return;if(!window.L)return toast('Mapa jeszcze się nie wczytała.');S={m:{}};const C=cele();if(!C.length)return toast('Ten dzień nie ma miejsc na mapie. Wybierzcie inny dzień.');
+ let razem=0,dojazd_=false;for(let j=1;j<C.length;j++){if(jazda(C[j-1],C[j]))dojazd_=true;else razem+=odcinek(C[j-1],C[j]).m}
+ const d=dzien(day);ogladam=true;poz=null;el=document.createElement('div');el.id='spacer';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mapa dnia');
+ el.innerHTML=`<div id="sp-gora"><span>Mapa dnia: ${WDF[d.w]}${d.l?' '+d.l:''}</span><h2>${esc(wariant(day)==='B'?DNI[zam[day]].B.n:DNI[zam[day]].t)}</h2><p>Przejścia między miejscami: ok. ${km(razem/1000)}.${dojazd_?' Linia przerywana to dojazd.':''}</p></div>
+ <div id="sp-pole"><div id="sp-mapa"></div></div><ol id="sp-lista">${C.map((k,j)=>`<li><button data-pkt="${k}">${j+1}. ${esc(P[k].n)}</button></li>`).join('')}</ol><button id="sp-koniec" class="yel">Wróć do planu</button>`;
+ document.body.append(el);document.body.style.overflow='hidden';history.pushState({s:1},'');
+ mapa=L.map($s('#sp-mapa'));L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© autorzy OpenStreetMap'}).addTo(mapa);linie=L.layerGroup().addTo(mapa);rysuj(true);
+ el.querySelectorAll('[data-pkt]').forEach(b=>b.onclick=()=>mapa.setView(P[b.dataset.pkt].ll,16));
+ $s('#sp-koniec').onclick=()=>history.back()}
+function start(){if(el)return;ogladam=false;if(!window.L||!window.speechSynthesis||!navigator.geolocation)return toast('Ten telefon nie obsłuży spaceru z mapą.');
  wczytaj();if(!cele().length)return toast('Ten dzień nie ma miejsc do spaceru. Wybierzcie inny dzień w Planie.');
  cisza();el=document.createElement('div');el.id='spacer';el.setAttribute('role','dialog');el.setAttribute('aria-label','Spacer z mapą');
  el.innerHTML=`<div id="sp-gora" aria-live="polite"></div><div id="sp-pasek"><i></i></div><div id="sp-ile"></div><p id="sp-blad" role="alert"></p>
@@ -100,8 +110,8 @@ function start(){if(el)return;if(!window.L||!window.speechSynthesis||!navigator.
  $s('#sp-koniec').onclick=()=>history.back();
  mow(['Spacer włączony.']);
  watch=navigator.geolocation.watchPosition(pozycja,blad,{enableHighAccuracy:true,maximumAge:2000,timeout:30000});blokada()}
-function koniec(){if(!el)return;navigator.geolocation.clearWatch(watch);ucisz();lock?.release().catch(()=>{});lock=null;mapa.remove();mapa=null;el.remove();el=null;document.body.style.overflow=''}
+function koniec(){if(!el)return;ogladam=false;navigator.geolocation.clearWatch(watch);ucisz();lock?.release().catch(()=>{});lock=null;mapa.remove();mapa=null;el.remove();el=null;document.body.style.overflow=''}
 addEventListener('popstate',koniec);
 document.addEventListener('visibilitychange',()=>{if(el&&document.visibilityState==='visible')blokada()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-spacer]'))start()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-spacer]'))start();else if(e.target.closest('[data-podglad]'))podglad()});
 })();
