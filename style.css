@@ -121,3 +121,5 @@ table td,table th{font-size:.9em}
 .ster{gap:4px}.ster button{min-width:40px;padding:6px 8px;font-size:.85em}.ster span{min-width:0;padding:0 2px;font-size:.85em}
 
 .znaki{padding:8px 14px 0;flex-basis:100%;width:100%;grid-column:1/-1}.zn{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 6px 4px 0}.zn.per{background:#f6b93b;color:#1a2b3c}.zn.free{background:#1e6b3c;color:#fff}.btn.nav{display:inline-flex;margin-top:6px}
+
+.za{color:#b3341f;font-size:1.15em}
