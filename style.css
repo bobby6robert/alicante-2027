@@ -125,3 +125,4 @@ table td,table th{font-size:.9em}
 .za{color:#b3341f;font-size:1.15em}
 
 .kurs{background:#f5ecdd;border-radius:12px;padding:10px 12px;margin-top:8px}.kurs select,.kurs input{width:100%}.kurs p{margin:6px 0}
+#spacer{position:fixed;inset:0;z-index:1150;background:var(--bg);overflow:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}.sp-in{max-width:690px;margin:auto}#spacer button.szer{display:block;width:100%;margin-top:12px;min-height:56px;font-size:19px}#spacer button:disabled{opacity:.45}#sp-czarny{position:fixed;inset:0;background:#000;color:#777;display:grid;place-content:center;text-align:center;touch-action:manipulation;user-select:none}#sp-czarny[hidden]{display:none}
