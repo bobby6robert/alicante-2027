@@ -114,6 +114,8 @@ table td,table th{font-size:.9em}
 
 .es .duze{font-size:1.6rem;font-weight:700;line-height:1.3;margin:0 0 8px}.es .adr{overflow-wrap:anywhere}.dom h3{margin-top:0}
 
+.kiedy{margin:0 0 14px;font-size:17px}.kiedy button{min-height:44px;margin:4px 6px 0 0;padding:6px 14px}.box.kiedy{padding:12px 14px}
+.pas{display:flex;gap:8px;align-items:center;margin:8px 0}.pas>button{min-height:44px;margin:0}.pas>button:first-child{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;padding:6px}.pas .pic{width:56px;height:56px;flex:none;border-radius:8px;overflow:hidden}.pas small{display:block;font-weight:400}
 .tog{display:block;width:100%;margin:6px 0 18px}.tog.jest{background:#14566b;color:#fff;border-color:#14566b}
 
 .ster{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.karta .ster{padding:0 14px}.ster button{min-height:44px;min-width:48px;padding:6px 10px;margin:0;width:auto}.ster span{min-width:64px;text-align:center}.tl .droga{padding-top:0;padding-bottom:6px;font-size:.85em}
