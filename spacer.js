@@ -146,6 +146,13 @@ function start(){if(el)return;ogladam=false;if(!window.L||!window.speechSynthesi
  mow(['Spacer włączony.']);
  watch=navigator.geolocation.watchPosition(pozycja,blad,{enableHighAccuracy:true,maximumAge:2000,timeout:30000});blokada()}
 function koniec(){if(!el)return;ogladam=false;navigator.geolocation.clearWatch(watch);ucisz();lock?.release().catch(()=>{});lock=null;mapa.remove();mapa=null;el.remove();el=null;document.body.style.overflow=''}
+/* mała mapa w Planie (tryb zmian) i ocena miejsca na liście */
+let mini=null;
+window.mapaWPlanie=pole=>{if(mini){mini.remove();mini=null}if(!pole||el||!window.L)return;const C=cele();if(!C.length)return;
+ mini=L.map(pole,{scrollWheelZoom:false});mini.setView(P[C[0]].ll,14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© autorzy OpenStreetMap'}).addTo(mini);
+ mapa=mini;linie=L.layerGroup().addTo(mini);S={m:{}};poz=null;ogladam=true;rysuj(true);ogladam=false;mapa=null};
+window.ocenaMiejsca=k=>{const C=cele(),j=C.indexOf(k);return j<0?'':ocena(C,j)};
+window.nrNaMapie=k=>cele().indexOf(k)+1;
 addEventListener('popstate',koniec);
 document.addEventListener('visibilitychange',()=>{if(el&&document.visibilityState==='visible')blokada()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-spacer]'))start();else if(e.target.closest('[data-podglad]'))podglad()});
